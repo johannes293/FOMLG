@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Schritt für Schritt</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;800;900&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#FAF8F5;--ink:#1F2937;--p:#9DBF9E;--s:#F2CC5B;--pd:#6d8a6e;--sd:#b39534;--ps:#e8efe6;--ss:#fbf0d3}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Nunito,system-ui,sans-serif;background:var(--bg);color:var(--ink);font-size:clamp(1.25rem,2.5vw,1.75rem);font-weight:600;line-height:1.45}
+main{max-width:720px;margin:auto;padding:16px}
+h1,h2,h3{font-weight:900;line-height:1.2;margin:.3em 0;text-align:center}
+h1{font-size:1.4em}h2{font-size:1.2em}h3{font-size:1.05em}
+p{margin:.5em 0}
+button,input{font:inherit;color:var(--ink)}
+.btn{display:block;width:100%;min-height:68px;margin:14px 0;padding:10px 16px;border:2px solid var(--pd);border-bottom:5px solid var(--pd);border-radius:22px;background:var(--p);font-weight:800;cursor:pointer}
+.btn:active,.node:active{transform:translateY(4px);border-bottom-width:1px}
+.alt{background:#fff;border-color:#c9c4bb}
+.sec{background:var(--s);border-color:var(--sd)}
+:focus-visible{outline:4px solid var(--ink);outline-offset:3px}
+.card{background:#fff;border-radius:28px;padding:18px;margin:14px 0;box-shadow:0 8px 24px #1f29371a}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.grid>*{margin:0}
+.big{text-align:center;font-size:1.6em;font-weight:900}
+.bar{height:22px;background:var(--ps);border-radius:12px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--pd);border-radius:12px}
+.buddy{display:flex;align-items:center;gap:12px}
+.buddy svg{width:120px;height:120px;flex:none}
+.bubble{background:var(--ss);border-radius:24px;padding:14px 18px}
+.path{display:flex;flex-direction:column;align-items:center;gap:18px}
+.chap{width:100%;background:var(--ps);border-radius:28px;padding:14px;text-align:center;font-weight:900;margin-top:20px}
+.node{width:96px;height:92px;border-radius:50%;border:3px solid var(--pd);border-bottom:8px solid var(--pd);background:var(--p);font-size:1.5em;font-weight:900;cursor:pointer;transform:none}
+.node:active{transform:translateY(4px)}
+.node.lock{background:#e5e2dc;border-color:#b8b3a9}
+.node.now{outline:8px solid var(--s);outline-offset:5px}
+.chest{background:var(--s);border-color:var(--sd);border-radius:28px}
+.cap{font-size:.85em;text-align:center;max-width:300px;margin-top:-6px}
+#ov{position:fixed;inset:0;background:var(--bg);overflow:auto;z-index:5;display:none}
+#ov>div{max-width:640px;margin:auto;padding:20px}
+.center{text-align:center}
+.center>svg{width:180px;height:180px}
+.safe{background:var(--ss);border:3px solid var(--sd);border-radius:22px;padding:14px;margin:12px 0}
+input{width:100%;min-height:68px;padding:0 18px;border:3px solid #c9c4bb;border-radius:22px;background:#fff}
+.sel{outline:5px solid var(--ink);outline-offset:2px}
+.color{min-height:100px}
+.flip{perspective:900px;height:260px;border:0;background:none;cursor:pointer;width:100%}
+.inner{position:relative;width:100%;height:100%;transform-style:preserve-3d;transition:transform .8s}
+.flip.on .inner{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:28px;background:var(--ps);border:4px solid var(--pd);display:flex;flex-direction:column;justify-content:center;align-items:center;padding:12px;text-align:center}
+.back{transform:rotateY(180deg);background:#fff}
+.back .btn{font-size:.85em}
+.conf{position:fixed;top:-20px;width:12px;height:12px;border-radius:4px;animation:fall 4s ease-in forwards;pointer-events:none;z-index:9}
+@keyframes fall{to{transform:translateY(105vh) rotate(200deg);opacity:0}}
+footer{text-align:center;margin:40px 0;font-size:.8em}
+.link{background:none;border:0;text-decoration:underline;min-height:64px;padding:0 12px;cursor:pointer}
+@media(prefers-reduced-motion:reduce){.inner{transition:none}.conf{display:none}}
+@media(max-width:420px){.grid{grid-template-columns:1fr}.buddy svg{width:90px;height:90px}}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<div id="ov" role="dialog" aria-modal="true"><div id="box"></div></div>
+<script>
+// Kapitel: [Titel, Sicherheitshinweis, 6 × [Name, Anleitung]]
+const C=[
+["Sicherer Stand & Vertrauen am Rollator","Stell zuerst beide Rollator-Bremsen fest. Ein stabiler Stuhl steht hinter dir.",[
+["Aufrecht sitzen","Setz dich vorne auf den Stuhl. Beide Füße flach am Boden. Richte dich sanft auf und atme ruhig."],
+["Füße wecken","Heb im Sitzen abwechselnd Zehen und Fersen. 8-mal, ganz gemütlich."],
+["Aufstehen","Bremsen fest. Beug dich leicht vor, drück dich von den Armlehnen hoch und greif dann den Rollator."],
+["Ruhig stehen","Steh mit beiden Händen am Rollator. Spür beide Füße. Setz dich, wann du magst."],
+["Gewicht verlagern","Schieb dein Gewicht langsam nach links, dann nach rechts. 5-mal je Seite."],
+["Sanft hinsetzen","Geh rückwärts, bis die Beine den Stuhl spüren. Greif die Armlehnen und setz dich langsam."]]],
+["Die ersten Meter (3–5 Meter)","Freier Weg ohne Teppichkanten und Kabel. Feste Schuhe mit rutschfester Sohle.",[
+["Bremsen-Probe","Zieh die Bremsen an, lös sie und stell sie wieder fest. 3-mal."],
+["Drei Schritte","Lös die Bremsen. Geh 3 kleine Schritte und bleib nah am Rollator."],
+["Blick nach vorn","Geh 2 Meter und schau dabei auf einen Punkt vor dir."],
+["Fersen zuerst","Geh 3 Meter. Setz jeden Fuß zuerst mit der Ferse auf."],
+["Gleiche Schritte","Geh 4 Meter. Versuch, beide Schritte gleich lang zu machen."],
+["Fünf Meter","Geh bis zu 5 Meter. Am Ende wartet ein Stuhl zum Ausruhen."]]],
+["Kurven, Wenden & Zimmeralltag","Dreh dich in kleinen Schritten. Nie auf der Stelle herumwirbeln.",[
+["Große Kurve","Geh eine weite Kurve nach links."],
+["Andere Richtung","Geh eine weite Kurve nach rechts."],
+["Wenden","Dreh in vielen kleinen Schritten um. Der Rollator bleibt vor dir."],
+["Zum Tisch","Geh zum Tisch, stell die Bremsen fest und bleib kurz stehen."],
+["Um den Stuhl","Geh langsam in einem weiten Bogen um einen Stuhl."],
+["Hinsetzen aus der Wende","Geh zum Stuhl, dreh dich, spür den Sitz an den Beinen, Bremsen fest, hinsetzen."]]],
+["Längere Strecken im Flur (10–15 Meter)","Stell einen Stuhl auf halber Strecke bereit. Pausen sind erlaubt.",[
+["Flur-Spaziergang","Geh 7 Meter in deinem Tempo."],
+["Mit Rast","Geh bis zum Stuhl, ruh dich aus, geh dann weiter."],
+["Zehn Meter","Geh etwa 10 Meter. Atme dabei ruhig weiter."],
+["Tür meistern","Geh mit Begleitung durch eine offene Tür. Mittig bleiben."],
+["Hin und zurück","Geh 6 Meter hin, wende und geh zurück."],
+["Fünfzehn Meter","Geh bis zu 15 Meter. Aufhören darfst du immer."]]],
+["Beinkraft & Gleichgewicht","Halte dich an einer festen Arbeitsplatte oder am gebremsten Rollator. Jemand ist in der Nähe.",[
+["Knie strecken","Im Sitzen ein Bein langsam strecken und senken. 6-mal je Bein."],
+["Marschieren im Sitzen","Heb abwechselnd die Knie. 10-mal."],
+["Fersen heben","Im Stehen mit Halt beide Fersen heben und senken. 6-mal."],
+["Bein zur Seite","Mit Halt ein Bein etwas zur Seite heben. 5-mal je Bein."],
+["Mini-Kniebeuge","Mit Halt die Knie nur ein wenig beugen und strecken. 5-mal."],
+["Aufstehen üben","3-mal langsam aufstehen und hinsetzen. Dazwischen ausruhen."]]],
+["Schultern, Arme & Rumpf","Nur leicht anspannen. Ruhig weiteratmen und nie die Luft anhalten oder pressen.",[
+["Schultern kreisen","Im Sitzen 5-mal sanft nach hinten kreisen."],
+["Hände kräftigen","Drück einen weichen Ball locker zusammen. 8-mal je Hand."],
+["Arme nach vorn","Heb beide Arme bis Brusthöhe und senk sie. 6-mal."],
+["Armlehnen-Stütze","Stütz dich sanft auf die Armlehnen, ohne dich ganz hochzudrücken. 4-mal."],
+["Gerader Rücken","Zieh die Schulterblätter leicht zusammen und lass wieder los. 6-mal."],
+["Rumpf drehen","Im Sitzen den Oberkörper sanft nach links und rechts drehen. 4-mal."]]],
+["Stehen mit Unterarmgehstützen","Erst nach Erlaubnis der Physiotherapie! Immer mit Begleitung und Stuhl hinter dir.",[
+["Kennenlernen","Im Sitzen die Stützen in die Hand nehmen. Lass die Griffhöhe von der Physio einstellen."],
+["Richtig greifen","Unterarme in die Schalen, Hände fest an die Griffe. Im Sitzen üben."],
+["Aufstehen mit Stützen","So, wie es die Physio gezeigt hat. Deine Begleitung sichert dich."],
+["Sicheres Dreieck","Stützen etwas vor und neben die Füße. Ruhig stehen."],
+["Gewicht wiegen","Langsam zur Seite wiegen. Stützen bleiben am Boden."],
+["Stütze heben","Heb eine Stütze kurz an und setz sie ab. Dann die andere. Je 3-mal."]]],
+["Erste Schritte mit Krücken","Nur mit Begleitung an deiner Seite. Die Gangart legt deine Physiotherapie fest.",[
+["Die Reihenfolge","Sprich im Stehen den 3-Punkt-Gang durch: Stützen vor, schwächeres Bein, stärkeres Bein."],
+["Erster Schritt","Ein einziger Schritt im 3-Punkt-Gang. Dann stehen und spüren."],
+["Drei Schritte","3 ruhige Schritte. Ein Stuhl folgt oder steht bereit."],
+["Kurzer Weg","Geh 2 Meter von Stuhl zu Stuhl."],
+["Rhythmus finden","Geh 3 Meter. Sag leise: Stützen, Bein, Bein."],
+["Fünf Meter","Geh bis zu 5 Meter mit Begleitung."]]],
+["Wenden, Anhalten & Hinsetzen","Begleitung bleibt dabei. Erst sicher stehen, dann die nächste Bewegung.",[
+["Sicher anhalten","Geh ein paar Schritte und halte im stabilen Dreieck an."],
+["Kleine Wende","Dreh dich in vielen kleinen Schritten, zuerst nach links."],
+["Andere Seite","Wende nun nach rechts."],
+["Rückwärts","2 kleine Schritte rückwärts. Die Begleitung sichert von hinten."],
+["Stützen ablegen","Am Stuhl: beide Stützen in eine Hand, mit der anderen die Armlehne greifen."],
+["Sanft hinsetzen","Spür den Stuhl an den Beinen und setz dich langsam."]]],
+["Selbstbewusst im Alltag","Nur so weit ohne Begleitung, wie es die Physiotherapie freigegeben hat.",[
+["Zimmerrunde","Geh eine gemütliche Runde durchs Zimmer."],
+["In die Küche","Geh zur Küche. Trag nichts in den Händen."],
+["Türschwelle","Übe mit Begleitung eine flache Schwelle, wie von der Physio gezeigt."],
+["Vor die Tür","Geh mit Begleitung ein Stück auf ebenem, trockenem Boden."],
+["Kleine Ablenkung","Geh langsam und grüß dabei jemanden. Zum Reden darfst du stehen bleiben."],
+["Dein Ziel","Geh zu einem Lieblingsplatz. Du bestimmst den Weg und die Pausen."]]]];
+const REW=["Gutschein: Gemeinsam in ein gemütliches Café gehen ☕🍰","Gutschein: Gemeinsam lecker zum Griechen gehen 🇬🇷🥙",
+"Jeder noch so kleine Schritt bringt dich weiter als gestern. Ich bin unendlich stolz auf dich!",
+"Du hast schon so viel Kraft bewiesen – dein Mut ist größer als jede Hürde.",
+"Es geht nicht darum, wie schnell du gehst, sondern dass du deinen eigenen Weg gehst.",
+"Dein Körper leistet Großartiges. Sei stolz auf jeden einzelnen Meter!",
+"Du bist eine echte Kämpferin mit dem größten Herzen der Welt.",
+"Auch kleine Schritte führen an die schönsten Ziele – und wir gehen sie zusammen.",
+"Deine Geduld und deine Stärke sind ein Vorbild für unsere ganze Familie.",
+"Heute ein Stück weiter als gestern – du wächst jeden Tag über dich hinaus!"];
+const COL=[["Salbeigrün","#9DBF9E"],["Sonnengelb","#F2CC5B"],["Himmelblau","#93C5E8"],["Lavendel","#C3B1E1"],["Pfirsich","#F6B48F"],["Altrosa","#DDA6AF"],["Terrakotta","#E3A189"],["Türkis","#79C9C0"]];
+const SAY=["Ganz in Ruhe. Ich bin bei dir.","Schön, dass du da bist!","Du bestimmst das Tempo.","Ein kleiner Schritt ist auch ein Schritt.","Pausen gehören dazu."];
+const KEY="omaSchritte",$=id=>document.getElementById(id),esc=t=>String(t).replace(/[&<>"]/g,c=>"&#"+c.charCodeAt(0)+";");
+let S=null,queue=[],ac;
+try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const today=()=>new Date().toLocaleDateString("de-DE");
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+
+function mix(h,t,a){return "#"+[1,3,5].map((i,k)=>Math.round(parseInt(h.substr(i,2),16)*(1-a)+t[k]*a).toString(16).padStart(2,"0")).join("")}
+function theme(c){const r=document.documentElement.style;["p","s"].forEach((n,i)=>{const h=COL[c[i]??c[0]??i][1];r.setProperty("--"+n,h);r.setProperty("--"+n+"d",mix(h,[31,41,55],.35));r.setProperty("--"+n+"s",mix(h,[250,248,245],.72))})}
+function mascot(mood){const col=COL[S?.colors?.[0]??0][1],
+eyes=mood=="ruhe"?'<path d="M62 100q10 9 20 0M118 100q10 9 20 0" fill="none" stroke="#1F2937" stroke-width="5" stroke-linecap="round"/>':'<circle cx="72" cy="100" r="11" fill="#1F2937"/><circle cx="128" cy="100" r="11" fill="#1F2937"/><circle cx="76" cy="96" r="4" fill="#fff"/><circle cx="132" cy="96" r="4" fill="#fff"/>';
+return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="200" height="200" aria-hidden="true"><path d="M45 170C10 165 8 115 34 103C25 62 68 38 94 55C118 25 176 48 166 96C198 108 192 168 152 172Q100 188 45 170Z" fill="${col}" stroke="#1F2937" stroke-width="4"/>${eyes}<ellipse cx="55" cy="124" rx="12" ry="7" fill="#f29a9a"/><ellipse cx="145" cy="124" rx="12" ry="7" fill="#f29a9a"/><path d="${mood=="ruhe"?"M90 128q10 7 20 0":"M84 122q16 22 32 0"}" fill="none" stroke="#1F2937" stroke-width="5" stroke-linecap="round"/>${mood=="stolz"?'<path d="M70 48L66 12L86 28L100 6L114 28L134 12L130 48Z" fill="#F2CC5B" stroke="#1F2937" stroke-width="4"/>':""}</svg>`}
+
+function sound(notes){if(S?.mute)return;try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume();notes.forEach((f,i)=>{const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+i*.18;o.frequency.value=f;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.18,t+.03);g.gain.exponentialRampToValueAtTime(.0001,t+1);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+1)})}catch(e){}}
+const show=h=>{$("box").innerHTML=h;$("ov").style.display="block";$("ov").scrollTop=0;document.body.style.overflow="hidden"};
+const close=()=>{$("ov").style.display="none";document.body.style.overflow=""};
+const btn=(label,act,cls="")=>`<button class="btn ${cls}" data-a="${act}">${label}</button>`;
+
+let draft={call:"Oma",first:"",colors:[],buddy:""};
+function onboard(step){
+ if(step==1)show(`<h1>Wie sollen wir dich nennen?</h1>${["Oma","Omi","Großmama","Lieblingsmensch"].map(n=>btn(n,"call:"+n,draft.call==n?"sel":"alt")).join("")}<p>Dein Vorname (wenn du magst):</p><input id="first" maxlength="20" value="${esc(draft.first)}">${btn("Weiter","step:2")}`);
+ if(step==2)show(`<h1>Wähle 2 Lieblingsfarben</h1><div class="grid">${COL.map((c,i)=>`<button class="btn color ${draft.colors.includes(i)?"sel":""}" style="background:${c[1]};border-color:#0004" data-a="col:${i}">${c[0]}${draft.colors.includes(i)?" ✓":""}</button>`).join("")}</div>${draft.colors.length==2?btn("Weiter","step:3"):'<p class="center">Bitte tippe 2 Farben an.</p>'}`);
+ if(step==3)show(`<h1>Wer begleitet dich?</h1><div class="center">${mascot("froh").replace(/#9DBF9E/g,COL[draft.colors[0]][1])}</div>${["Keks","Lumi","Flocke","Pip"].map(n=>btn(n,"buddy:"+n,"alt")).join("")}`);
+}
+
+const done=id=>S.done[id], gone=id=>S.removed[id];
+const stations=c=>[0,1,2,3,4,5].map(i=>c+"-"+i);
+const cleared=c=>stations(c).every(id=>done(id)||gone(id));
+const current=()=>C.flatMap((_,c)=>stations(c)).find(id=>!done(id)&&!gone(id));
+const level=()=>Math.floor(S.xp/30)+1;
+const name=()=>S.first||S.call;
+
+function render(say){
+ const cur=current();
+ let path="";
+ C.forEach((ch,c)=>{
+  path+=`<div class="chap">Kapitel ${c+1}: ${ch[0]}</div>`;
+  stations(c).forEach((id,i)=>{if(gone(id))return;const x=Math.round(Math.sin((c*6+i)*.9)*70),st=done(id)?"✓":id==cur?"★":"🔒";
+   path+=`<button class="node ${id==cur?"now":done(id)?"":"lock"}" style="position:relative;left:${x}px" data-a="ex:${id}" aria-label="${ch[2][i][0]}">${st}</button>${id==cur?`<div class="cap"><b>${ch[2][i][0]}</b></div>`:""}`});
+  path+=`<button class="node ${cleared(c)?"chest":"lock"}" data-a="chest:${c}" aria-label="Schatztruhe ${c+1}">${S.opened[c]?"🔓":"🎁"}</button>`});
+ $("app").innerHTML=`<h1>Hallo ${esc(name())}!</h1>
+ <div class="grid"><div class="card big">Level ${level()}<div class="bar"><i style="width:${S.xp%30/.3}%"></i></div></div><div class="card big">🔥 ${S.streak}<div style="font-size:.55em">aktive Tage</div></div></div>
+ <div class="buddy">${mascot(say?.mood||"froh")}<div class="bubble"><b>${S.buddy}:</b> ${say?.text||pick(SAY)}</div></div>
+ ${btn("Heute Pause / Ruhetag 🌿","pause","sec")}
+ <div class="grid">${btn("🎁 Meine Belohnungen","rewards","alt")}${btn("🏆 Meine Erfolge","trophies","alt")}</div>
+ <div class="path">${path}</div>${cur?"":'<h2>Du hast deinen ganzen Weg geschafft! 👑</h2>'}
+ <footer><button class="link" data-a="mute">${S.mute?"🔇 Ton ist aus":"🔊 Ton ist an"}</button><button class="link" data-a="restore">Entfernte Übungen zurückholen</button><button class="link" data-a="reset">Alles zurücksetzen</button></footer>`;
+}
+
+function tick(){if(S.last!=today()){S.last=today();S.streak++}}
+function award(){
+ const add=(id,title,icon)=>{if(!S.trophies[id]){S.trophies[id]={title,icon,date:today(),lv:level()};queue.push(id)}};
+ if(Object.keys(S.done).length)add("first","Der erste Schritt","👣");
+ C.forEach((_,c)=>{if(cleared(c)&&stations(c).some(done))add("k"+c,c?`Kapitel ${c+1} gemeistert`:"Erstes Kapitel gemeistert","⭐")});
+ [5,10,30].forEach(n=>{if(S.streak>=n)add("s"+n,n+" Tage aktiv","🔥")});
+ if(stations(6).some(done))add("kr","Start mit den Krücken","🩼");
+ for(let l=2;l<=level();l++)add("l"+l,"Level "+l+" erreicht","🏅");
+}
+function celebrate(){
+ const id=queue.shift();if(!id){close();return render()}
+ const t=S.trophies[id];sound([262,330,392,523]);
+ show(`<div class="center"><div style="font-size:3em">${t.icon}</div><h1>${t.title}!</h1>${mascot("stolz")}<h2>Level ${level()}</h2><p>Ich bin so stolz auf dich, ${esc(name())}!</p>${btn("Weiter","next")}</div>`);
+ for(let i=0;i<30;i++){const e=document.createElement("i");e.className="conf";e.style.cssText=`left:${Math.random()*100}%;background:var(--${i%2?"p":"s"});animation-delay:${Math.random()*1.5}s`;document.body.append(e);setTimeout(()=>e.remove(),6000)}
+}
+
+const note=t=>show(`<div class="center">${mascot("froh")}<h2>${t}</h2>${btn("Okay","home")}</div>`);
+function exercise(id){
+ const [c,i]=id.split("-").map(Number),ch=C[c],[t,text]=ch[2][i];
+ if(!done(id)&&id!=current())return note("Diese Station kommt bald. Dein Stern ★ zeigt, wo du gerade bist.");
+ show(`<h1>${t}</h1><div class="safe">🛟 <b>Sicherheit:</b> ${ch[1]}</div><div class="card">${text}</div>
+ <p>🛑 <b>Sofort aufhören</b> bei Schwindel, Schmerzen, Übelkeit oder wenn dir komisch ist. Bei plötzlichem, starkem Kopfschmerz, Seh- oder Sprachstörungen, Lähmung oder Taubheit: <a href="tel:112">112 anrufen</a>.</p>
+ <div class="buddy">${mascot("froh")}<div class="bubble">${pick(SAY)}</div></div>
+ ${btn("Geschafft! ✨","ok:"+id)}${btn("Zurück","home","alt")}${done(id)?"":btn("Übung ist mir zu schwer – entfernen ✕","ask:"+id,"alt")}`);
+}
+
+function trophies(){
+ const list=Object.entries(S.trophies);
+ show(`<h1>Meine Erfolge</h1>${list.length?'<p class="center">Tippe auf eine Karte zum Umdrehen.</p>':'<p class="center">Deine erste Karte wartet nach der ersten Übung.</p>'}<div class="grid">${list.map(([id,t])=>`<div class="flip" data-a="flip" tabindex="0" role="button"><div class="inner"><div class="face"><div style="font-size:2.5em">${t.icon}</div><b>${t.title}</b></div><div class="face back" inert><p>${t.date}</p>${btn("Als Bild speichern 📸","img:"+id)}</div></div></div>`).join("")}</div>${btn("Zurück","home","alt")}`);
+}
+
+function certificate(id){
+ const t=S.trophies[id],img=new Image();
+ img.onload=()=>{const cv=document.createElement("canvas");cv.width=1600;cv.height=2000;const x=cv.getContext("2d");
+  x.fillStyle="#FAF8F5";x.fillRect(0,0,1600,2000);x.strokeStyle=COL[S.colors[0]][1];x.lineWidth=40;x.strokeRect(60,60,1480,1880);x.strokeStyle=COL[S.colors[1]][1];x.lineWidth=14;x.strokeRect(110,110,1380,1780);
+  x.textAlign="center";x.fillStyle="#1F2937";
+  const line=(s,y,size)=>{x.font=`900 ${size}px Nunito, sans-serif`;x.fillText(s,800,y,1300)};
+  line("Urkunde",340,150);line("für "+name(),500,90);x.drawImage(img,450,580,700,700);line(t.icon+" "+t.title,1450,90);line("Erreicht am "+t.date,1590,60);line("Wir sind stolz auf dich! ("+S.buddy+")",1760,55);
+  cv.toBlob(b=>{const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="Urkunde-"+id+".png";document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000)})};
+ img.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(mascot("stolz"));
+}
+
+document.addEventListener("click",e=>{
+ const el=e.target.closest("[data-a]");if(!el)return;
+ const [a,v]=el.dataset.a.split(":");
+ if($("first"))draft.first=$("first").value.trim();
+ if(a=="call"){draft.call=v;onboard(1)}
+ else if(a=="step")onboard(+v);
+ else if(a=="col"){const n=+v,c=draft.colors;c.includes(n)?c.splice(c.indexOf(n),1):c.length<2?c.push(n):(c.shift(),c.push(n));if(c.length)theme(c);const y=$("ov").scrollTop;onboard(2);$("ov").scrollTop=y}
+ else if(a=="buddy"){const r=REW.map((_,i)=>i);for(let i=r.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[r[i],r[j]]=[r[j],r[i]]}
+  S={...draft,buddy:v,xp:0,streak:0,last:"",done:{},removed:{},opened:{},trophies:{},order:r,mute:false};save();close();render();scrollTo(0,0)}
+ else if(a=="ex")exercise(v);
+ else if(a=="ok"){const first=!done(v);if(first){S.done[v]=1;S.xp+=10}tick();award();save();sound([262,392,523]);
+  queue.length?celebrate():(close(),render({text:first?"Geschafft! Das hast du toll gemacht.":"Schön wiederholt!"}))}
+ else if(a=="next")celebrate();
+ else if(a=="ask")show(`<div class="center">${mascot("ruhe")}<h2>Kein Problem! Wir lassen diese Übung weg.</h2>${btn("Ja, weglassen","rm:"+v)}${btn("Doch behalten","ex:"+v,"alt")}</div>`);
+ else if(a=="rm"){S.removed[v]=1;award();save();queue.length?celebrate():(close(),render({text:"Weggelassen. Dein Weg passt sich dir an."}))}
+ else if(a=="pause"){const counted=S.last==today();tick();award();save();sound([330,262]);const msg={mood:"ruhe",text:counted?"Heute zählt schon. Ruh dich schön aus. 🌿":"Toll, dass du auf deinen Körper hörst! +1 für deine Flamme. 🌿"};render(msg);scrollTo(0,0);if(queue.length)celebrate()}
+ else if(a=="chest"){const c=+v;if(!cleared(c))return note("Diese Truhe öffnet sich am Ende von Kapitel "+(c+1)+".");S.opened[c]=1;save();sound([392,523,659]);
+  show(`<div class="center">${mascot("stolz")}<h1>Deine Schatztruhe! 🎁</h1><div class="card big">${REW[S.order[c]]}</div>${btn("Schön!","home")}</div>`)}
+ else if(a=="rewards"){const r=Object.keys(S.opened);show(`<h1>Meine Belohnungen</h1>${r.map(c=>`<div class="card">${REW[S.order[c]]}</div>`).join("")||'<p class="center">Deine erste Truhe wartet am Ende von Kapitel 1.</p>'}${btn("Zurück","home","alt")}`)}
+ else if(a=="trophies")trophies();
+ else if(a=="flip"){el.classList.toggle("on");const on=el.classList.contains("on");el.querySelector(".back").inert=!on}
+ else if(a=="img")certificate(v);
+ else if(a=="home"){close();render()}
+ else if(a=="mute"){S.mute=!S.mute;save();render()}
+ else if(a=="restore"){S.removed={};save();render({text:"Alle Übungen sind wieder da."})}
+ else if(a=="reset")show(`<h2>Wirklich alles löschen?</h2><p class="center">Level, Flamme, Erfolge und Belohnungen gehen verloren.</p>${btn("Nein, behalten","home")}${btn("Ja, alles löschen","wipe","alt")}`);
+ else if(a=="wipe"){try{localStorage.removeItem(KEY)}catch(e){}S=null;draft={call:"Oma",first:"",colors:[],buddy:""};$("app").innerHTML="";theme([0,1]);onboard(1)}
+});
+document.addEventListener("keydown",e=>{if((e.key=="Enter"||e.key==" ")&&e.target.classList.contains("flip")){e.preventDefault();e.target.click()}});
+
+if(S){theme(S.colors);render()}else onboard(1);
+</script>
+</body>
+</html>
